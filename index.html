@@ -22,8 +22,6 @@
     button:hover:not(:disabled) { background: #1d4ed8; }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-sm { width: auto; padding: 5px 10px; margin: 0 4px 0 0; font-size: 12px; }
-    .btn-approve { background: #16a34a; }
-    .btn-reject { background: #dc2626; }
     .btn-return { background: #0f766e; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e5e7eb; }
@@ -58,8 +56,8 @@
           <label>กำหนดวันคืน</label>
           <input type="date" id="returnDate" required />
 
-          <label>หมายเหตุ (ถ้ามี)</label>
-          <input type="text" id="notes" placeholder="เช่น นำไปหน้างานสาธิต" />
+          <label>เหตุผลการยืม</label>
+          <input type="text" id="reason" required placeholder="เช่น นำไปหน้างานสาธิต" />
 
           <button type="submit" id="submitBtn">ส่งคำขอยืม</button>
         </form>
@@ -67,10 +65,10 @@
 
       <div>
         <div class="card">
-          <h2 class="section-title">คิวรออนุมัติ (Approval Queue)</h2>
+          <h2 class="section-title">รายการรออนุมัติผ่านอีเมล (Approval Queue)</h2>
           <table>
             <thead>
-              <tr><th>อุปกรณ์</th><th>ผู้ยืม</th><th>กำหนดคืน</th><th>จัดการ</th></tr>
+              <tr><th>อุปกรณ์</th><th>ผู้ยืม</th><th>กำหนดคืน</th><th>สถานะ</th></tr>
             </thead>
             <tbody id="pendingTable"></tbody>
           </table>
@@ -177,10 +175,7 @@
               <td>${escapeHtml(r.itemName)}</td>
               <td>${escapeHtml(r.borrower)}</td>
               <td>${escapeHtml(r.returnDate)}</td>
-              <td>
-                <button type="button" class="btn-sm btn-approve" onclick="postAction({ action: 'decide', reqId: '${escapeJsSingle(r.reqId)}', approved: true })">Approve</button>
-                <button type="button" class="btn-sm btn-reject" onclick="postAction({ action: 'decide', reqId: '${escapeJsSingle(r.reqId)}', approved: false })">Reject</button>
-              </td>
+              <td><span class="badge Pending_Approval">รออนุมัติทางอีเมล</span></td>
             </tr>
           `).join("")
         : `<tr><td colspan="4" style="color:#6b7280;">ไม่มีรายการรออนุมัติ</td></tr>`;
@@ -209,12 +204,16 @@
     document.getElementById("borrowForm").addEventListener("submit", async e => {
       e.preventDefault();
       const borrower = document.getElementById("borrower").value.trim();
-      const itemId = document.getElementById("itemSelect").value;
-      const returnDate = document.getElementById("returnDate").value;
-      const notes = document.getElementById("notes").value.trim();
-      if (!borrower || !itemId || !returnDate) return;
+      const itemId = document.getElementById("itemSelect").value.trim();
+      const returnDate = document.getElementById("returnDate").value.trim();
+      const reason = document.getElementById("reason").value.trim();
 
-      await postAction({ action: "request_borrow", borrower, itemId, returnDate, notes });
+      if (!borrower || !itemId || !returnDate || !reason) {
+        showToast("กรุณากรอกข้อมูลให้ครบทุกช่อง รวมถึงเหตุผลการยืม");
+        return;
+      }
+
+      await postAction({ action: "request_borrow", borrower, itemId, returnDate, reason });
       e.target.reset();
     });
 
