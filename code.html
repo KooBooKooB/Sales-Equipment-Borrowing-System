@@ -92,7 +92,6 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // นำ Web app URL ที่ได้จากการ Deploy Google Apps Script มาใส่ตรงนี้
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzqbEpRI4Wh9XfdW5VJek3A4AJxGljyCCdOMxw17vZmZo1tB1ifFq1OotbVQXXhgmh-hw/exec";
 
     let state = { items: [], pendingRequests: [] };
@@ -107,7 +106,7 @@
     }
 
     async function loadDashboard(silent = false) {
-      if (!WEB_APP_URL || WEB_APP_URL.includes("https://script.google.com/macros/s/AKfycbzqbEpRI4Wh9XfdW5VJek3A4AJxGljyCCdOMxw17vZmZo1tB1ifFq1OotbVQXXhgmh-hw/exec")) {
+      if (!WEB_APP_URL || WEB_APP_URL.includes("PASTE_YOUR_WEB_APP_URL")) {
         document.getElementById("syncStatus").textContent = "ยังไม่ได้ตั้งค่า WEB_APP_URL";
         return;
       }
@@ -179,8 +178,8 @@
               <td>${escapeHtml(r.borrower)}</td>
               <td>${escapeHtml(r.returnDate)}</td>
               <td>
-                <button type="button" class="btn-sm btn-approve" onclick="postAction({ action: 'decide', reqId: '${escapeAttr(r.reqId)}', approved: true })">Approve</button>
-                <button type="button" class="btn-sm btn-reject" onclick="postAction({ action: 'decide', reqId: '${escapeAttr(r.reqId)}', approved: false })">Reject</button>
+                <button type="button" class="btn-sm btn-approve" onclick="postAction({ action: 'decide', reqId: '${escapeJsSingle(r.reqId)}', approved: true })">Approve</button>
+                <button type="button" class="btn-sm btn-reject" onclick="postAction({ action: 'decide', reqId: '${escapeJsSingle(r.reqId)}', approved: false })">Reject</button>
               </td>
             </tr>
           `).join("")
@@ -190,10 +189,10 @@
         <tr>
           <td>${escapeHtml(i.id)}</td>
           <td>${escapeHtml(i.name)}</td>
-          <td><span class="badge ${escapeAttr(i.status)}">${escapeHtml(i.status)}</span></td>
+          <td><span class="badge ${escapeHtml(i.status)}">${escapeHtml(i.status)}</span></td>
           <td>${escapeHtml(i.holder)}${i.due && i.due !== "-" ? ` (${escapeHtml(i.due)})` : ""}</td>
           <td>${i.status === "Borrowed"
-            ? `<button type="button" class="btn-sm btn-return" onclick="postAction({ action: 'return_item', itemId: '${escapeAttr(i.id)}' })">รับคืน</button>`
+            ? `<button type="button" class="btn-sm btn-return" onclick="postAction({ action: 'return_item', itemId: '${escapeJsSingle(i.id)}' })">รับคืน</button>`
             : "-"}</td>
         </tr>
       `).join("");
@@ -202,8 +201,9 @@
     function escapeHtml(str) {
       return String(str ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
-    function escapeAttr(str) {
-      return String(str ?? "").replace(/'/g, "\\'");
+
+    function escapeJsSingle(str) {
+      return escapeHtml(String(str ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"));
     }
 
     document.getElementById("borrowForm").addEventListener("submit", async e => {
